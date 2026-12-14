@@ -9,6 +9,39 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[test]
+fn cyberpsycho_can_remain_mortal_before_reveal() {
+    fn states(value: &Value, found: &mut Vec<String>) {
+        if let Some(state) = value.get("state").and_then(Value::as_str)
+            && matches!(state, "Mortal" | "Invulnerable" | "Immortal")
+        {
+            found.push(state.into());
+        }
+        match value {
+            Value::Object(values) => values.values().for_each(|v| states(v, found)),
+            Value::Array(values) => values.iter().for_each(|v| states(v, found)),
+            _ => {}
+        }
+    }
+    for protect in [None, Some(true), Some(false)] {
+        let mut manifest: Value =
+            serde_json::from_str(include_str!("fixtures/cyberpsycho_encounter.quest.json")).unwrap();
+        if let Some(protect) = protect {
+            manifest["stages"][0]["protect_before_reveal"] = json!(protect);
+        }
+        let expanded = composition::prepare(&manifest).unwrap();
+        let stage: Stage = serde_json::from_value(expanded.manifest["stages"][0].clone()).unwrap();
+        let document = compiler::compile_stage(&stage).unwrap();
+        let mut found = Vec::new();
+        states(&document, &mut found);
+        assert_eq!(
+            found.iter().filter(|s| *s == "Invulnerable").count(),
+            usize::from(protect != Some(false))
+        );
+        assert!(found.iter().any(|s| s == "Mortal"));
+    }
+}
+
+#[test]
 fn emitted_contract_cannot_claim_a_branch_only_fact() {
     let stage:Stage=serde_json::from_value(json!({"id":"decision","type":"choice_gate","phase_resource":"mod\\fixtures\\decision.questphase","gate_kind":"fact","join":true,"branches":[{"id":"yes","condition":"choose_yes","set_fact":"only_yes"},{"id":"no","condition":"choose_no","set_fact":"only_no"}],"contract":{"writes_facts":["only_yes"]}})).unwrap();
     let error = compiler::compile_stage(&stage).unwrap_err().to_string();

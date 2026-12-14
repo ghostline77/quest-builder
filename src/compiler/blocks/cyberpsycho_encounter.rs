@@ -118,7 +118,12 @@ pub(super) fn build(stage: &Stage) -> Result<Value> {
     }
     let ready = b.node(|g, id| n::spawned(g, id, community, Some(boss)))?;
     tail = b.append(&tail, ready, "In")?;
-    let protect = b.node(|g, id| mortality(g, id, stage, "Invulnerable", false, false, false))?;
+    let initial_mortality = if stage.fields.get("protect_before_reveal") == Some(&Value::Bool(false)) {
+        "Mortal"
+    } else {
+        "Invulnerable"
+    };
+    let protect = b.node(|g, id| mortality(g, id, stage, initial_mortality, false, false, false))?;
     tail = b.append(&tail, protect, "In")?;
     let reveal = &stage.fields["reveal"];
     let mut reveals = Vec::new();

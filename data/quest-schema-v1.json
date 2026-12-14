@@ -917,6 +917,10 @@
                 "reveal": {
                   "$ref": "#/$defs/cyberpsychoReveal"
                 },
+                "protect_before_reveal": {
+                  "type": "boolean",
+                  "default": true
+                },
                 "arena_trigger": {
                   "$ref": "#/$defs/nodeRef"
                 },
@@ -5271,6 +5275,12 @@
                         {
                           "$ref": "#/$defs/authoring/$defs/cyberpsychoReveal"
                         }
+                      ]
+                    },
+                    "protect_before_reveal": {
+                      "anyOf": [
+                        {"$ref": "#/$defs/authoring/$defs/alias"},
+                        {"$ref": "#/$defs/stage/oneOf/1/allOf/1/properties/protect_before_reveal"}
                       ]
                     },
                     "arena_trigger": {
