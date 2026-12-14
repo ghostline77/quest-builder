@@ -107,6 +107,10 @@ target/release/ghostline-quest-builder.exe catalog --examples $blockExamples --m
 
 ## Actors and combat
 
+For `cyberpsycho_encounter`, set `protect_before_reveal: false` when the boss
+must take damage as soon as it spawns, including an early player attack. The
+default remains protected until reveal for encounters that need that staging.
+
 | Manifest | Demonstrates | Bind in the owning quest |
 | --- | --- | --- |
 | [`community`](../examples/blocks/community.quest.json) | Activate a named community entry and set its attitude group. | Community with a named guard entry. |
